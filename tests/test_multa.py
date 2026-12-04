@@ -1,5 +1,9 @@
 """Testes do RF02 - cálculo de multa por atraso (padrão AAA)."""
 
+# Os nomes dos testes já trazem o ID do caso (docs/01_casos_de_teste.md) e a
+# descrição do comportamento; uma docstring por teste seria redundante.
+# pylint: disable=missing-function-docstring
+
 import unittest
 from decimal import Decimal
 

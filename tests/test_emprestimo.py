@@ -1,5 +1,9 @@
 """Testes do RF01 - elegibilidade e prazo de empréstimo (padrão AAA)."""
 
+# Os nomes dos testes já trazem o ID do caso (docs/01_casos_de_teste.md) e a
+# descrição do comportamento; uma docstring por teste seria redundante.
+# pylint: disable=missing-function-docstring
+
 import unittest
 
 from src.calculadora_emprestimo import (
@@ -44,12 +48,12 @@ class TestPrazoELimitePorPerfil(unittest.TestCase):
         calculadora = CalculadoraEmprestimo()
 
         # Act
-        prazo_so_solicitados = calculadora.validar_emprestimo(GRADUACAO, 0, 3, False)
-        prazo_com_atuais = calculadora.validar_emprestimo(GRADUACAO, 2, 1, False)
+        prazo_1 = calculadora.validar_emprestimo(GRADUACAO, 0, 3, False)
+        prazo_2 = calculadora.validar_emprestimo(GRADUACAO, 2, 1, False)
 
         # Assert
-        self.assertEqual(prazo_so_solicitados, 15)
-        self.assertEqual(prazo_com_atuais, 15)
+        self.assertEqual(prazo_1, 15)
+        self.assertEqual(prazo_2, 15)
 
     def test_ct_rf01_03_graduacao_acima_do_limite_e_recusada(self):
         # Arrange
@@ -77,12 +81,12 @@ class TestPrazoELimitePorPerfil(unittest.TestCase):
         calculadora = CalculadoraEmprestimo()
 
         # Act
-        prazo_so_solicitados = calculadora.validar_emprestimo(POS_GRADUACAO, 0, 5, False)
-        prazo_com_atuais = calculadora.validar_emprestimo(POS_GRADUACAO, 4, 1, False)
+        prazo_1 = calculadora.validar_emprestimo(POS_GRADUACAO, 0, 5, False)
+        prazo_2 = calculadora.validar_emprestimo(POS_GRADUACAO, 4, 1, False)
 
         # Assert
-        self.assertEqual(prazo_so_solicitados, 30)
-        self.assertEqual(prazo_com_atuais, 30)
+        self.assertEqual(prazo_1, 30)
+        self.assertEqual(prazo_2, 30)
 
     def test_ct_rf01_06_pos_acima_do_limite_e_recusada(self):
         # Arrange
@@ -110,12 +114,12 @@ class TestPrazoELimitePorPerfil(unittest.TestCase):
         calculadora = CalculadoraEmprestimo()
 
         # Act
-        prazo_so_solicitados = calculadora.validar_emprestimo(PROFESSOR, 0, 10, False)
-        prazo_com_atuais = calculadora.validar_emprestimo(PROFESSOR, 9, 1, False)
+        prazo_1 = calculadora.validar_emprestimo(PROFESSOR, 0, 10, False)
+        prazo_2 = calculadora.validar_emprestimo(PROFESSOR, 9, 1, False)
 
         # Assert
-        self.assertEqual(prazo_so_solicitados, 45)
-        self.assertEqual(prazo_com_atuais, 45)
+        self.assertEqual(prazo_1, 45)
+        self.assertEqual(prazo_2, 45)
 
     def test_ct_rf01_09_professor_acima_do_limite_e_recusado(self):
         # Arrange
