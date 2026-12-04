@@ -5,7 +5,9 @@ import unittest
 from src.calculadora_emprestimo import (
     CalculadoraEmprestimo,
     LimiteEmprestimosExcedidoError,
+    PendenciaFinanceiraError,
     PerfilUsuario,
+    RegraNegocioError,
 )
 
 GRADUACAO = PerfilUsuario.GRADUACAO
@@ -124,6 +126,100 @@ class TestPrazoELimitePorPerfil(unittest.TestCase):
             calculadora.validar_emprestimo(PROFESSOR, 0, 11, False)
         with self.assertRaises(LimiteEmprestimosExcedidoError):
             calculadora.validar_emprestimo(PROFESSOR, 10, 1, False)
+
+
+class TestPendenciaFinanceira(unittest.TestCase):
+    """Bloqueio por multa pendente ou livro em atraso."""
+
+    def test_ct_rf01_10_pendencia_bloqueia_todos_os_perfis(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        for perfil in PerfilUsuario:
+            with self.subTest(perfil=perfil.name):
+                # Act / Assert
+                with self.assertRaises(PendenciaFinanceiraError):
+                    calculadora.validar_emprestimo(perfil, 0, 1, True)
+
+    def test_ct_rf01_11_pendencia_prevalece_sobre_o_limite(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(PendenciaFinanceiraError):
+            calculadora.validar_emprestimo(GRADUACAO, 3, 5, True)
+
+    def test_ct_rf01_12_excecoes_de_regra_compartilham_tipo_base(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(RegraNegocioError):
+            calculadora.validar_emprestimo(GRADUACAO, 0, 1, True)
+        with self.assertRaises(RegraNegocioError):
+            calculadora.validar_emprestimo(GRADUACAO, 3, 1, False)
+
+    def test_ct_rf01_12_regra_de_negocio_nao_e_value_error(self):
+        # Arrange
+        tipo_base = RegraNegocioError
+
+        # Act
+        e_value_error = issubclass(tipo_base, ValueError)
+
+        # Assert
+        self.assertFalse(e_value_error)
+
+
+class TestEntradasInvalidasEmprestimo(unittest.TestCase):
+    """Perfil nulo/desconhecido e quantidades de livros inválidas."""
+
+    def test_ct_rf01_13_perfil_nulo_lanca_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.validar_emprestimo(None, 0, 1, False)
+
+    def test_ct_rf01_14_perfil_desconhecido_lanca_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.validar_emprestimo("VISITANTE", 0, 1, False)
+
+    def test_ct_rf01_15_livros_atuais_negativos_lancam_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.validar_emprestimo(GRADUACAO, -1, 1, False)
+
+    def test_ct_rf01_16_zero_livros_solicitados_lanca_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.validar_emprestimo(GRADUACAO, 0, 0, False)
+
+    def test_ct_rf01_17_livros_solicitados_negativos_lancam_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.validar_emprestimo(GRADUACAO, 0, -1, False)
+
+    def test_ct_rf01_18_entrada_invalida_prevalece_sobre_pendencia(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.validar_emprestimo(GRADUACAO, -1, 1, True)
 
 
 if __name__ == "__main__":
