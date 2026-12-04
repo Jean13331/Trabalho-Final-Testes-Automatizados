@@ -42,3 +42,39 @@ Nomenclatura: pylint não apontou nomes fora do padrão (snake_case em funções
 Observação sobre os testes (A3): os nomes dos métodos já carregam o ID do caso (`test_ct_rf02_04_...`) e cada
 teste segue AAA com comentários. A decisão foi **não** duplicar esse texto em 38 docstrings e desabilitar
 `missing-function-docstring` apenas nos módulos de teste, com justificativa registrada no próprio arquivo.
+
+## 2. Refatoração aplicada (commit `6dac14d`)
+
+| Apontamento | Correção                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| A1, A2      | docstrings em todas as classes e métodos públicos de `src/`                                                       |
+| A3          | `missing-function-docstring` desabilitado só nos módulos de teste, com justificativa no arquivo                   |
+| A4          | linhas quebradas/variáveis renomeadas até 79 caracteres                                                           |
+| A5          | validações extraídas para `_validar_perfil` e `_validar_quantidades`; `validar_emprestimo` caiu de CC 6 para 3     |
+| A6          | constantes nomeadas na classe: `DIAS_TOLERANCIA`, `DIAS_PRIMEIRA_FAIXA`, `VALOR_DIA_PRIMEIRA_FAIXA`, `VALOR_DIA_EXCEDENTE`, `MULTA_MAXIMA` |
+| A7          | limite e prazo passaram a ser dados do próprio `PerfilUsuario` (`RegrasPerfil`), eliminando os dois dicionários    |
+| A8          | validação de perfil centralizada em `_validar_perfil`                                                             |
+| A9          | cálculo das faixas extraído para `_multa_sem_teto`; `calcular_multa` ficou só com validação, tolerância e teto     |
+
+Critério de segurança: os 38 testes foram mantidos sem alteração de comportamento (nos testes, só renomeei
+variáveis locais para respeitar o limite de 79 colunas e acrescentei o comentário de `disable`).
+
+## 3. Comparativo final
+
+| Métrica                                         | Antes (`7d8527d`)   | Depois (`6dac14d`)  |
+| ----------------------------------------------- | ------------------- | ------------------- |
+| pylint (nota)                                   | 8,02/10             | **10,00/10**        |
+| pylint (mensagens)                              | 45                  | **0**               |
+| flake8 (violações)                              | 9                   | **0**               |
+| Complexidade ciclomática máxima em `src/`       | B (6)               | **A (3)**           |
+| Complexidade ciclomática média em `src/`        | 2,86 (A)            | **1,77 (A)**        |
+| Índice de manutenibilidade de `src/` (radon mi) | 47,95 (A)           | **67,00 (A)**       |
+| Testes passando                                 | 38/38               | 38/38               |
+| Cobertura de linhas / de ramos                  | 100% / 100% (16 ramos) | 100% / 100% (14 ramos) |
+
+Notas:
+- A média "antes" de `src/` foi calculada dos valores por bloco do radon (6, 6, 4, 1, 1, 1, 1 = 20 / 7). O número
+  geral que o radon imprimiu na época (1,41) incluía os testes.
+- Os 3 mutantes de `docs/02_cobertura_e_mutantes.md` foram executados antes da refatoração e **não foram
+  reexecutados** depois dela.
+- A média de complexidade subiu em relação à versão anterior de `src/` por haver mais blocos pequenos, mas o pior caso caiu pela metade.
