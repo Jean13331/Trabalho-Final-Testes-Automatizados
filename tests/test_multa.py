@@ -134,5 +134,64 @@ class TestMultaFaixaExcedenteETeto(unittest.TestCase):
         self.assertEqual(multa, Decimal("150.00"))
 
 
+class TestMultaEntradasEPerfil(unittest.TestCase):
+    """Entradas inválidas e independência do valor em relação ao perfil."""
+
+    def test_ct_rf02_01_dias_negativos_lancam_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.calcular_multa(-1, PerfilUsuario.GRADUACAO)
+
+    def test_ct_rf02_14_perfil_nulo_lanca_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.calcular_multa(5, None)
+
+    def test_ct_rf02_15_perfil_desconhecido_lanca_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.calcular_multa(5, "VISITANTE")
+
+    def test_ct_rf02_16_multa_igual_para_todos_os_perfis_validos(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        for perfil in PerfilUsuario:
+            with self.subTest(perfil=perfil.name):
+                # Act
+                multa = calculadora.calcular_multa(5, perfil)
+
+                # Assert
+                self.assertEqual(multa, Decimal("12.50"))
+
+    def test_ct_rf02_17_perfil_invalido_com_zero_dias_lanca_value_error(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            calculadora.calcular_multa(0, None)
+
+    def test_ct_rf02_18_multa_e_decimal_com_duas_casas(self):
+        # Arrange
+        calculadora = CalculadoraEmprestimo()
+
+        # Act
+        multa = calculadora.calcular_multa(5, PerfilUsuario.POS_GRADUACAO)
+
+        # Assert
+        self.assertIsInstance(multa, Decimal)
+        self.assertEqual(multa.as_tuple().exponent, -2)
+
+
 if __name__ == "__main__":
     unittest.main()
